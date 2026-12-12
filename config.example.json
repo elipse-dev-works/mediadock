@@ -1,0 +1,11 @@
+{
+  "download_dir": "downloads",
+  "speed_limit_mbps": 0,
+  "concurrent_downloads": 3,
+  "cookies_file": "",
+  "cookies_mode": "none",
+  "cookies_browser": "",
+  "cookies_profile": "",
+  "cookies_updated_at": null,
+  "cookies_auth_warning": false
+}

@@ -1,0 +1,17 @@
+.playlist-panel { margin-top: 20px; padding: 20px; border: 1px solid #526746; border-radius: 10px; background: #243020; }
+.playlist-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.playlist-badge { color: #17230d; background: #cbf86a; border-radius: 4px; padding: 5px 8px; font-size: 10px; font-weight: 800; letter-spacing: .5px; }
+.playlist-heading strong { color: #f1f6ed; font-size: 13px; }
+.playlist-heading > span:last-child { color: #a6b7a0; font-size: 11px; }
+.playlist-panel > p { color: #adbea7; font-size: 12px; line-height: 1.6; margin: 10px 0 17px; }
+.playlist-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.playlist-choices label { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 12px; color: #e6efdf; background: #1c261a; border: 1px solid #4a6042; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.playlist-choices label:has(input[type=radio]:checked) { border-color: #cbf86a; background: #32452b; }
+.playlist-choices label:has(input[type=radio]:disabled) { opacity: .45; cursor: not-allowed; }
+.playlist-choices input[type=radio] { accent-color: #cbf86a; flex: none; }
+.playlist-choices input[type=number] { width: 44px; height: 26px; padding: 3px 5px; text-align: center; color: #eaf5e2; background: #263524; border: 1px solid #6b8261; border-radius: 4px; font-size: 11px; }
+.selectors .quality-hint { margin: 8px 0 0; color: #9cab94; font-size: 11px; line-height: 1.4; }
+.job-main .job-url { max-width: 800px; }
+.job-main .job-title { display: block; color: #e8f1e1; font-weight: 800; font-size: 13px; line-height: 1.4; }
+.job-main .job-source { display: block; color: #9aaa94; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 800px; margin-top: 4px; }
+@media (max-width: 700px) { .playlist-choices { grid-template-columns: 1fr; } .playlist-panel { padding: 15px; } }

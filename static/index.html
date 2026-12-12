@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e0c"><title>MediaDock</title>
+  <script>try { const p = localStorage.getItem('mediadock.theme'); const dark = matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.dataset.theme = p === 'light' || (p !== 'dark' && !dark) ? 'light' : 'dark'; } catch (_) { document.documentElement.dataset.theme = 'dark'; }</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/dialog.css">
+  <link rel="stylesheet" href="/static/playlist.css">
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+  <div class="site-wrap">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">▶</span><span>media<span class="lime">dock</span><span class="brand-period">.</span></span></a>
+      <div class="top-actions"><div class="dependency-wrap"><span class="eyeline" data-i18n="engine">ENGINE</span><button class="dep-pill" id="ytdlpStatus" type="button">yt-dlp</button><button class="dep-pill" id="ffmpegStatus" type="button">ffmpeg</button></div><div class="preferences"><label class="sr-only" for="languageSelect" data-i18n="language">Language</label><select id="languageSelect" aria-label="Language" data-i18n-aria="language"><option value="ru">RU</option><option value="en">EN</option></select><label class="sr-only" for="themeSelect" data-i18n="theme">Theme</label><select id="themeSelect" aria-label="Theme" data-i18n-aria="theme"><option value="system" data-i18n="system">System</option><option value="dark" data-i18n="dark">Dark</option><option value="light" data-i18n="light">Light</option></select></div><button id="settingsOpen" class="icon-button" type="button" aria-label="Settings" data-i18n-aria="settings">⚙</button></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="overline"><span class="line"></span><span data-i18n="heroEyebrow">SAVE WHAT YOU LOVE</span></div>
+        <h1><span data-i18n="heroLine1">Media —</span> <em data-i18n="heroLine1Em">yours.</em><br><span data-i18n="heroLine2">Quality —</span> <em data-i18n="heroLine2Em">your choice.</em></h1>
+        <p data-i18n="heroText">Video and audio from YouTube, TikTok, Instagram, and other sites.</p>
+        <div class="input-card"><label for="urls"><span data-i18n="linksLabel">MEDIA LINKS</span> <span data-i18n="onePerLine">· one per line</span></label><textarea id="urls" rows="3" placeholder="https://www.youtube.com/watch?v=...&#10;https://www.tiktok.com/@..."></textarea><div class="input-footer"><span data-i18n="supportedSites">Sites supported by yt-dlp</span><button id="inspectButton" class="outline-button" type="button" disabled data-i18n="inspect">Check formats ↗</button></div></div>
+        <div id="alert" class="alert hidden" role="alert"></div>
+        <div id="cookieWarning" class="cookie-warning hidden" role="status"></div>
+      </section>
+
+      <section id="preview" class="preview-card hidden"><div class="section-kicker"><span data-i18n="preview">PREVIEW</span> <span data-i18n="firstLink">FIRST LINK</span></div><div class="preview-inner"><img id="thumb" alt="Media thumbnail" data-i18n-alt="thumbnail"><div><span id="source" class="source"></span><h2 id="mediaTitle"></h2><p id="mediaDetails"></p></div></div>
+        <div id="playlistPanel" class="playlist-panel hidden"><div class="playlist-heading"><span class="playlist-badge">☷ <span data-i18n="playlist">PLAYLIST</span></span><strong id="playlistTitle"></strong><span id="playlistCount"></span></div><p id="playlistDescription" data-i18n="playlistDescription">This link contains a playlist.</p><div class="playlist-choices"><label><input id="playlistCurrent" type="radio" name="playlistMode" value="current" checked><span data-i18n="currentVideo">Only this video</span></label><label><input id="playlistFirst" type="radio" name="playlistMode" value="first"><span><span data-i18n="firstVideos">First</span> <input id="firstCount" type="number" min="1" value="3" aria-label="Number of first videos" data-i18n-aria="firstCountAria"> <span data-i18n="videosSuffix">videos</span></span></label><label><input id="playlistAll" type="radio" name="playlistMode" value="all"><span data-i18n="wholePlaylist">Entire playlist</span></label></div></div>
+      </section>
+
+      <section class="options-card"><div class="section-head"><div><div class="section-kicker" data-i18n="parameters">01 / OPTIONS</div><h2 data-i18n="howSave">How should we save it?</h2></div><span class="muted" data-i18n="customize">Choose your download settings</span></div>
+        <div class="modes" role="group" aria-label="Download mode" data-i18n-aria="modeAria"><button class="mode selected" data-mode="video_audio" type="button"><span class="mode-icon">▣</span><strong data-i18n="videoAudio">Video + audio</strong><small data-i18n="oneMp4">One MP4 file</small><span class="check">✓</span></button><button class="mode" data-mode="video_only" type="button"><span class="mode-icon">◩</span><strong data-i18n="videoOnly">Video only</strong><small data-i18n="noAudioTrack">No audio track</small><span class="check">✓</span></button><button class="mode" data-mode="audio_only" type="button"><span class="mode-icon">♫</span><strong data-i18n="audioOnly">Audio only</strong><small data-i18n="audioFormats">MP3, M4A, or Opus</small><span class="check">✓</span></button></div>
+        <div class="selectors"><div id="resolutionGroup"><label for="resolution" data-i18n="resolution">RESOLUTION</label><select id="resolution"><option value="" selected data-i18n="inspectLinkFirst">Paste a link to inspect</option></select><p id="qualityHint" class="quality-hint" data-i18n="qualityAfterInspection">Available formats appear after inspecting a video.</p></div><div id="audioFormatGroup" class="hidden"><label for="audioFormat" data-i18n="format">FORMAT</label><select id="audioFormat"><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="opus">Opus</option></select></div><div id="audioQualityGroup" class="hidden"><label for="audioQuality" data-i18n="conversionQuality">CONVERSION QUALITY</label><select id="audioQuality"><option value="best" data-i18n="high">High</option><option value="medium" data-i18n="medium">Medium</option><option value="low" data-i18n="lowFile">Smaller file</option></select></div></div>
+        <button id="addButton" class="primary-button" type="button" disabled><span>↓ &nbsp;<span data-i18n="addQueue">Add to queue</span></span><span>→</span></button>
+      </section>
+
+      <section id="queueSection" class="queue-section"><div class="section-head"><div><div class="section-kicker" data-i18n="process">02 / PROGRESS</div><h2><span data-i18n="downloadQueue">Download queue</span> <span id="jobCount" class="count">0</span></h2></div><span class="muted" data-i18n="autoProgress">Progress updates automatically</span></div><div id="jobs" class="jobs"><div class="empty-state"><span>↓</span><strong data-i18n="emptyTitle">Nothing here yet</strong><p data-i18n="emptyText">Add links and your downloads will appear here.</p></div></div></section>
+    </main>
+    <footer><span>media<span class="lime">dock</span><span class="brand-period">.</span></span><span data-i18n="footer">Local to your computer · Open source</span></footer>
+  </div>
+
+  <dialog id="settingsDialog" class="app-dialog settings-dialog" aria-labelledby="settingsTitle">
+    <div class="dialog-heading"><div><span class="section-kicker" data-i18n="controlPanel">CONTROL PANEL</span><h2 id="settingsTitle" data-i18n="settings">Settings</h2><p data-i18n="settingsIntro">Manage your files and download speed.</p></div><button id="settingsClose" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div>
+    <form id="settingsForm">
+      <div class="setting-field"><label for="downloadDir" data-i18n="downloadFolder">Download folder</label><p data-i18n="folderHelp">Select a folder or enter its full path on this computer.</p><div class="path-input"><input id="downloadDir" type="text" required spellcheck="false"><button id="browseDirectory" type="button" data-i18n="browse">Browse…</button></div></div>
+      <div class="setting-grid"><div class="setting-field"><label for="speedLimit" data-i18n="speedLimit">Speed limit</label><p data-i18n="speedHelp">MB/s · 0 means unlimited</p><input id="speedLimit" type="number" min="0" max="10000" step="0.1"></div><div class="setting-field"><label for="concurrency" data-i18n="simultaneous">Concurrent downloads</label><p data-i18n="simultaneousHelp">1 to 16 jobs</p><input id="concurrency" type="number" min="1" max="16" step="1"></div></div>
+      <div class="cookie-row"><div class="cookie-icon">◎</div><div class="cookie-copy"><strong data-i18n="cookiesTitle">Cookies for restricted content</strong><p id="cookieStatus" data-i18n="cookiesMissing">No file uploaded</p></div><div class="cookie-actions"><label class="upload-label"><span data-i18n="upload">Upload</span><input id="cookieUpload" type="file" accept=".txt,text/plain" hidden></label><button id="cookieDelete" class="text-button" type="button" data-i18n="remove">Remove</button></div></div>
+      <div class="browser-cookie-panel"><strong data-i18n="browserSession">Browser session</strong><p data-i18n="browserSessionHelp">Import cookies once, or read them directly on Linux and macOS.</p><label for="browserSelect" data-i18n="browserSelect">Browser</label><select id="browserSelect"><option value="auto" data-i18n="browserAuto">Auto: most recently active</option></select><label for="browserMode" data-i18n="browserMode">How to use cookies</label><select id="browserMode"><option value="browser_cache" data-i18n="browserCache">Save a local copy</option><option value="browser_live" data-i18n="browserLive">Read from browser for each download</option></select><button id="browserImport" type="button" class="outline-button" data-i18n="importBrowser">Import session from browser</button><p id="browserCookieStatus" role="status"></p></div>
+      <div id="settingsMessage" class="settings-message hidden" role="status"></div>
+      <div class="settings-footer"><button class="primary-button" type="submit"><span data-i18n="saveSettings">Save settings</span> <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dependencyDialog" class="app-dialog dependency-dialog"><div class="dialog-heading"><div><span class="section-kicker" data-i18n="dependencies">DEPENDENCIES</span><h2 id="depDialogTitle" data-i18n="downloadEngine">Download engine</h2></div><button id="depClose" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div><p id="depDescription" class="dialog-copy"></p><div class="dep-versions"><div><span data-i18n="installed">Installed</span><strong id="depCurrent">—</strong></div><div><span data-i18n="latestYtdlp">Latest yt-dlp</span><strong id="depLatest">—</strong></div></div><button id="depAction" class="primary-button" type="button"><span data-i18n="install">Install</span> <span>→</span></button><button id="checkUpdate" class="text-button full" type="button" data-i18n="updateCheck">Check for updates</button></dialog>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body></html>

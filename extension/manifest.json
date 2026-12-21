@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "MediaDock",
+  "version": "1.1.0",
+  "description": "Send media from the current page to your local MediaDock download queue.",
+  "icons": {"16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png"},
+  "action": {"default_title": "MediaDock", "default_icon": "icons/icon-48.png", "default_popup": "popup/popup.html"},
+  "permissions": ["tabs", "cookies"],
+  "host_permissions": ["<all_urls>"],
+  "background": {"service_worker": "background.js", "scripts": ["background.js"]},
+  "browser_specific_settings": {"gecko": {"id": "mediadock@elipse-dev-works.github.io", "strict_min_version": "121.0"}},
+  "content_scripts": [{
+    "matches": ["*://*.youtube.com/*", "*://youtube.com/*", "*://*.tiktok.com/*", "*://tiktok.com/*",
+                "*://*.instagram.com/*", "*://instagram.com/*", "*://*.twitch.tv/*", "*://twitch.tv/*",
+                "*://*.vk.com/*", "*://vk.com/*", "*://*.vkvideo.ru/*", "*://vkvideo.ru/*"],
+    "js": ["ui/menu.js", "content/content.js"],
+    "run_at": "document_idle"
+  }],
+  "web_accessible_resources": [{"resources": ["ui/menu.css"], "matches": ["<all_urls>"]}]
+}

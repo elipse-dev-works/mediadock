@@ -76,13 +76,14 @@ class DownloadQueue:
         with self.condition:
             for item in items:
                 job_id = uuid.uuid4().hex
-                self.jobs[job_id] = {"id": job_id, "url": item["url"], "title": item.get("title"),
+                self.jobs[job_id] = {"id": job_id, "url": item["url"], "title": item.get("title"), "thumbnail": item.get("thumbnail"), "uploader": item.get("uploader"),
                                      "output_dir": str(Path(load_config()["download_dir"]) / job_id),
                                      "playlist_title": item.get("playlist_title"), "playlist_index": item.get("playlist_index"),
                                      "playlist_item_index": item.get("playlist_item_index"),
                                      "resolution_is_cap": item.get("resolution_is_cap", False),
                                      "mode": item.get("mode", "video_audio"), "resolution": item.get("resolution", "best"),
                                      "audio_format": item.get("audio_format", "mp3"), "audio_quality": item.get("audio_quality", "best"),
+                                     "extension_cookie_file": item.get("extension_cookie_file"),
                                      "status": "queued", "percent": 0, "speed": "—", "size": "—", "eta": "—",
                                      "message": "В очереди", "files": [], "created_at": time.time(), "attempts": 0,
                                      "cancel_event": threading.Event(), "pause_event": threading.Event(), "process": None}
@@ -97,11 +98,59 @@ class DownloadQueue:
             job = self.jobs.get(job_id)
             if not job:
                 return None
-            return {key: value for key, value in job.items() if key not in ("cancel_event", "pause_event", "process")}
+            return {key: value for key, value in job.items() if key not in ("cancel_event", "pause_event", "process", "extension_cookie_file")}
 
     def all(self):
         with self.lock:
             return [self.public(key) for key in reversed(self.jobs)]
+
+    def storage(self):
+        """Count only finished files still managed by this queue."""
+        with self.lock:
+            items = []
+            total = 0
+            for job in self.jobs.values():
+                if job.get("status") != "done" or job.get("deleted_at"):
+                    continue
+                size = 0
+                for name in job.get("files", []):
+                    path = Path(name)
+                    try:
+                        if path.is_file() and not path.is_symlink():
+                            size += path.stat().st_size
+                    except OSError:
+                        continue
+                if size:
+                    items.append({"id": job["id"], "size": size})
+                    total += size
+            return {"bytes": total, "warning": total > 5 * 1024 ** 3, "items": items}
+
+    def delete_files(self, job_id):
+        """Delete a finished job's files, retaining its history entry."""
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job or job.get("status") != "done":
+                return None
+            folder = Path(job["output_dir"]).resolve()
+            files = [Path(name) for name in job.get("files", [])]
+            if any(path.is_symlink() or path.resolve().parent != folder for path in files):
+                raise ValueError("Файл находится вне папки загрузки.")
+            for path in files:
+                path.unlink(missing_ok=True)
+            job.update(files=[], deleted_at=time.time())
+            self._save_state(force=True)
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+            return self.public(job_id)
+
+    def clear_finished(self):
+        with self.lock:
+            ids = [job["id"] for job in self.jobs.values() if job.get("status") == "done" and job.get("files")]
+            for job_id in ids:
+                self.delete_files(job_id)
+            return {"deleted": len(ids), **self.storage()}
 
     def cancel(self, job_id):
         with self.condition:
@@ -118,6 +167,8 @@ class DownloadQueue:
             if job["status"] in ("queued", "paused", "error"):
                 job.update(status="cancelled", message="Отменено")
                 shutil.rmtree(Path(job.get("output_dir") or Path(load_config()["download_dir"]) / job_id), ignore_errors=True)
+                if job.get("extension_cookie_file"):
+                    Path(job["extension_cookie_file"]).unlink(missing_ok=True)
             elif job["process"] and job["process"].poll() is None:
                 job["process"].terminate()
             self._save_state(force=True)
@@ -179,6 +230,7 @@ class DownloadQueue:
         with self.lock:
             job = self.jobs[job_id]
             args = {key: job[key] for key in ("url", "mode", "resolution", "audio_format", "audio_quality", "playlist_item_index", "resolution_is_cap")}
+            extension_cookie_file = job.get("extension_cookie_file")
             cancel_event = job["cancel_event"]
             pause_event = job["pause_event"]
 
@@ -195,6 +247,10 @@ class DownloadQueue:
 
         output_dir = Path(job.get("output_dir") or Path(load_config()["download_dir"]) / job_id)
         try:
+            if extension_cookie_file:
+                if not Path(extension_cookie_file).is_file():
+                    raise RuntimeError("Extension page cookies are no longer available.")
+                args["config"] = {**load_config(), "cookies_mode": "manual", "cookies_file": extension_cookie_file}
             while True:
                 if cancel_event.is_set():
                     raise InterruptedError("Загрузка отменена.")
@@ -249,6 +305,8 @@ class DownloadQueue:
                 shutil.rmtree(output_dir, ignore_errors=True)
             elif finished == "done":
                 shutil.rmtree(output_dir / ".work", ignore_errors=True)
+            if extension_cookie_file and finished in ("done", "cancelled"):
+                Path(extension_cookie_file).unlink(missing_ok=True)
             with self.condition:
                 self.active -= 1
                 self._save_state(force=True)

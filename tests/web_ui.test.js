@@ -49,3 +49,45 @@ test('system theme follows OS and explicit choices override it', () => {
   const lockMessage = vm.runInContext("translateServerText('Закройте Edge на пару секунд и нажмите «Повторить». После сохранения файла браузер можно снова открыть.')", context);
   assert.match(lockMessage, /Close Edge.*Retry/);
 });
+
+test('player queue defaults to the current type and can include all finished files', () => {
+  const source = fs.readFileSync(path.join(root, 'static/app.js'), 'utf8');
+  const start = source.indexOf('function playableFiles()');
+  const end = source.indexOf('function renderPlayerQueue()', start);
+  const scope = {value: 'same'};
+  const context = vm.createContext({
+    state: {playerMode: 'audio_only', jobs: [
+      {id: 'video', mode: 'video_only', status: 'done', created_at: 3, files: ['v.mp4']},
+      {id: 'second', mode: 'audio_only', status: 'done', created_at: 2, files: ['b.mp3']},
+      {id: 'pending', mode: 'audio_only', status: 'downloading', created_at: 4, files: ['partial.mp3']},
+      {id: 'first', mode: 'audio_only', status: 'done', created_at: 1, files: ['a.mp3']},
+    ]},
+    $: () => scope,
+  });
+  vm.runInContext(source.slice(start, end), context);
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(playableFiles().map(item => item.key))', context)), ['first:0', 'second:0']);
+  scope.value = 'all';
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(playableFiles().map(item => item.key))', context)), ['first:0', 'second:0', 'video:0']);
+});
+
+test('player fits wide and portrait video inside the available screen', () => {
+  const source = fs.readFileSync(path.join(root, 'static/app.js'), 'utf8');
+  const start = source.indexOf('function fitVideoFrame(');
+  const end = source.indexOf('function attachAmbient(', start);
+  const context = vm.createContext({});
+  vm.runInContext(source.slice(start, end), context);
+  const scene = {clientWidth: 1920, clientHeight: 955, closest: () => null};
+  const frame = {style: {}};
+  vm.runInContext('fitVideoFrame', context)({videoWidth: 1920, videoHeight: 1080}, scene, frame);
+  assert.equal(frame.style.width, '1498px');
+  assert.equal(frame.style.height, '843px');
+  vm.runInContext('fitVideoFrame', context)({videoWidth: 1080, videoHeight: 1920}, scene, frame);
+  assert.equal(frame.style.width, '474px');
+  assert.equal(frame.style.height, '843px');
+  const defaultScene = {clientWidth: 1388, clientHeight: 929, closest: () => null};
+  vm.runInContext('fitVideoFrame', context)({videoWidth: 1920, videoHeight: 1080}, defaultScene, frame);
+  const defaultWidth = parseInt(frame.style.width, 10);
+  const theaterScene = {clientWidth: 1906, clientHeight: 883, closest: () => ({})};
+  vm.runInContext('fitVideoFrame', context)({videoWidth: 1920, videoHeight: 1080}, theaterScene, frame);
+  assert.ok(parseInt(frame.style.width, 10) > defaultWidth, 'theater mode should enlarge the video frame');
+});

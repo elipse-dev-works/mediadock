@@ -30,6 +30,8 @@ class CoreTests(unittest.TestCase):
             self.assertIn("bv/b", silent)
             self.assertNotIn("--extract-audio", silent)
             audio = downloader.build_command("https://example.com/watch", "audio_only", audio_format="opus", config=config)
+            self.assertIn("--add-metadata", audio)
+            self.assertIn("--embed-thumbnail", audio)
             self.assertIn("opus", audio)
             self.assertIn("--extract-audio", audio)
             playlist_item = downloader.build_command("https://example.com/playlist", "video_audio", 720,

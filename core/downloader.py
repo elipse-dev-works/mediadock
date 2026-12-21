@@ -165,8 +165,14 @@ def inspect_link(url, config=None):
         except (TypeError, ValueError):
             index = position
         target, playlist_item_index = _entry_target(entry, url, index)
+        thumbs = entry.get("thumbnails") or []
+        thumbnail = entry.get("thumbnail") or (thumbs[-1].get("url") if thumbs else None)
+        if not thumbnail and "youtube.com/watch?v=" in target:
+            video_id = parse_qs(urlparse(target).query).get("v", [None])[0]
+            if video_id:
+                thumbnail = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
         items.append({"index": index, "id": entry.get("id"), "title": entry.get("title") or f"Видео {index}",
-                      "url": target, "playlist_item_index": playlist_item_index})
+                      "url": target, "thumbnail": thumbnail, "playlist_item_index": playlist_item_index})
     if not items:
         raise RuntimeError("В плейлисте нет доступных видео.")
 
@@ -228,7 +234,7 @@ def build_command(url, mode="video_audio", resolution="best", audio_format="mp3"
             raise RuntimeError("Для конвертации аудио нужен ffmpeg.")
         quality = {"best": "0", "medium": "5", "low": "9"}[audio_quality]
         args += ["-f", "bestaudio/best", "--extract-audio", "--audio-format", audio_format,
-                 "--audio-quality", quality]
+                 "--audio-quality", quality, "--add-metadata", "--embed-thumbnail"]
     return args + [url]
 
 

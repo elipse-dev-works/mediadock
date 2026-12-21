@@ -57,10 +57,11 @@ class PlaylistTests(unittest.TestCase):
         self.assertEqual(media["playlist"]["count"], 3)
         self.assertEqual(media["playlist"]["current"]["url"], "https://www.youtube.com/watch?v=B")
         self.assertEqual([item["title"] for item in media["playlist"]["items"]], ["First", "Second", "Third"])
+        self.assertEqual(media["playlist"]["items"][0]["thumbnail"], "https://i.ytimg.com/vi/A/hqdefault.jpg")
 
     def test_each_selected_playlist_video_becomes_a_job(self):
         import app
-        self.assertEqual(app.health()["api_version"], 5)
+        self.assertEqual(app.health()["api_version"], 6)
         media = {"title": "Second", "url": "https://www.youtube.com/watch?v=B", "resolutions": [1080, 720],
                  "playlist": {"title": "My playlist", "current": {"url": "https://www.youtube.com/watch?v=B", "title": "Second", "index": 2, "playlist_item_index": None},
                               "items": [{"url": f"https://www.youtube.com/watch?v={letter}", "title": title, "index": index, "playlist_item_index": None}

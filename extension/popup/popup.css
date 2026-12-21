@@ -1,0 +1,6 @@
+html, body { width: 360px; min-height: 170px; margin: 0; background: #101810; }
+body { color: #eef6e9; font: 12px system-ui, sans-serif; }
+.md-menu { border: 0; border-radius: 0; box-shadow: none; max-height: 560px; }
+footer { border-top: 1px solid #40553b; padding: 10px 15px 13px; background: #182219; }
+footer a { color: #cbf86a; font-weight: 700; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
